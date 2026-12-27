@@ -13,7 +13,7 @@ if (Test-Path $target) {
     Remove-Item -Recurse -Force $target
 }
 New-Item -ItemType Directory -Path $target | Out-Null
-foreach ($item in 'proxy', 'scripts', 'compose.sandbox.yml', 'templates', 'docs') {
+foreach ($item in 'proxy', 'scripts', 'compose.sandbox.yml', 'compose.strict.yml', 'templates', 'docs') {
     Copy-Item -Recurse (Join-Path $kit $item) $target
 }
 Set-Content -Path (Join-Path $target 'VERSION') -Value $version -NoNewline -Encoding ascii

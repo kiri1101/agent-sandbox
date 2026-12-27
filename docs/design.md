@@ -30,7 +30,7 @@ The policy we want is about names, so the kit enforces it by name.
      |    +- database, cache, ... (the project's services, internal only)
      |    +- proxy      (also on sbx-egress)
      +- network sbx-egress (normal)
-          +- proxy      Squid: CONNECT to allowlisted hostnames on port 443 only, every request logged to stdout
+          +- proxy      Squid: CONNECT to allowlisted hostnames on port 443 only, every request logged to stdout and a volume
 ```
 
 - The agent has no default route. Its only way out is `proxy:3128`.
@@ -41,10 +41,11 @@ The policy we want is about names, so the kit enforces it by name.
 ```
 proxy/Dockerfile, proxy/squid.conf, proxy/base-allowlist.txt
 compose.sandbox.yml            the networks and the proxy service; a project includes it
+compose.strict.yml             the same with the short allowlist; for sensitive projects
 scripts/install.ps1            copies the kit into <project>/.agent-sandbox/ with a VERSION stamp
 scripts/sync-to-agent.ps1      fills the agent's work volume from the committed HEAD (git archive, no .git)
 scripts/apply-patches.ps1      the owner's gate for applying the agent's patches
-scripts/agent/                 baseline.sh, export-patches.sh, sandbox-check.sh (mounted read-only in the agent)
+scripts/agent/                 baseline.sh, export-patches.sh, sandbox-check.sh, start-strict.sh (mounted read-only in the agent)
 templates/incidents-README.md  a blameless incident template
 ```
 

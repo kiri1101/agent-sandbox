@@ -48,6 +48,32 @@ docker compose -f compose.agent.yml exec -it agent claude --add-dir /spec --add-
 docker compose -f compose.agent.yml logs -f proxy
 ```
 
+## Strict mode
+Use it when a leak or a wrong change would be expensive. In `compose.agent.yml`:
+```yaml
+include:
+  - .agent-sandbox/compose.strict.yml
+
+services:
+  agent:
+    entrypoint: ["bash", "/sandbox/bin/start-strict.sh"]
+    command: ["sleep", "infinity"]
+    volumes:
+      - ./.agent-sandbox/proxy/base-allowlist.strict.txt:/sandbox/base-allowlist.txt:ro
+```
+Keep the other settings from "Adding the kit to a project". `start-strict.sh` runs the check and starts the command only if it passes. Otherwise the container stops, and `docker compose -f compose.agent.yml logs agent` shows why.
+
+- **Packages:** GitHub, npm and other registries are closed. Install dependencies while building the agent image, or add a registry to `agent-sandbox.allowlist.txt`. Every host you add is also a way out for data.
+- **Payment provider:** add only the host of its test environment. Use test keys and invented customers.
+- **The check runs when the container starts.** Restart the agent after you change a network or an allowlist.
+
+## The connection log
+The proxy also writes its log to the `proxy-logs` volume, so it survives a new container. The agent can't reach it. Save a copy with:
+```powershell
+docker compose -f compose.agent.yml exec -T proxy cat /var/log/sandbox/access.log > access.log
+```
+`docker compose down -v` deletes it. The log isn't rotated, so empty it when it grows.
+
 ## Each batch
 1. **Agent:** `bash /sandbox/bin/export-patches.sh`
 2. **Owner:** read the patches, then run `.\.agent-sandbox\scripts\apply-patches.ps1 -Batch <batch>`, push, open the pull request.

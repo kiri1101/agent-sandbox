@@ -30,7 +30,18 @@ I started with an IP allowlist firewall inside the container, like Anthropic's r
 
 The [runbook](docs/runbook.md) covers syncing the code, each batch of work, and adding a hostname.
 
+## Strict mode
+
+For sensitive work, such as code that takes payments, include `compose.strict.yml` instead of `compose.sandbox.yml`:
+
+- Only Anthropic's API and login hosts are open (`api.anthropic.com` and `platform.claude.com`). GitHub, npm and Google's file storage are closed unless you list them yourself.
+- The agent container runs the check first and stops if anything fails, so the agent can't start in an unsafe setup.
+
+It is meant for writing payment code with test accounts. It can't make an agent that sends real money safe, because the proxy sees which host is contacted and not the amount or the recipient. The [runbook](docs/runbook.md#strict-mode) has the setup.
+
 ## Known limits
+
+- An allowed host can still carry data out. In strict mode that is mainly the model API itself, so never put real customer data or live keys in the sandbox.
 
 - Domain fronting through a shared CDN is not covered.
 - If Docker's resolver answers external names on the internal network, DNS-based exfiltration is possible. `sandbox-check.sh` tells you whether it does.

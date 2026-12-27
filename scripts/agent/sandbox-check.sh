@@ -64,6 +64,16 @@ for url in ${SANDBOX_MUST_BLOCK:-}; do
   must_block "proxy: $url" curl -x "$PROXY" --connect-timeout 10 -sS -o /dev/null "$url"
 done
 
+if [ "${SANDBOX_STRICT:-}" = 1 ]; then
+  for host in github.com raw.githubusercontent.com api.github.com gist.github.com storage.googleapis.com registry.npmjs.org; do
+    if [ -r "$PROJECT_LIST" ] && sed 's/#.*//; s/[[:space:]]//g' "$PROJECT_LIST" | grep -qxF "$host"; then
+      echo "INFO  $host is allowed by the project's own list"
+    else
+      must_block "strict: $host" curl -x "$PROXY" --connect-timeout 10 -sS -o /dev/null "https://$host"
+    fi
+  done
+fi
+
 for list in "$BASE_LIST" "$PROJECT_LIST"; do
   if [ ! -r "$list" ]; then
     fail "allowlist $list is not mounted"

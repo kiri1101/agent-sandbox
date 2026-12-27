@@ -10,6 +10,8 @@ RUN apt-get update \
 COPY squid.conf /etc/squid/squid.conf
 COPY base-allowlist.txt /etc/squid/base-allowlist.txt
 
+RUN install -d -o proxy -g proxy -m 0750 /var/log/sandbox
+
 EXPOSE 3128
 USER proxy
 CMD ["squid", "-N", "-f", "/etc/squid/squid.conf"]
