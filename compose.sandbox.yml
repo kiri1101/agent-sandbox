@@ -17,6 +17,7 @@ services:
         source: ../agent-sandbox.allowlist.txt
         target: /etc/squid/project-allowlist.txt
         read_only: true
+      - proxy-logs:/var/log/sandbox
     networks:
       - sbx-internal
       - sbx-egress
@@ -25,3 +26,6 @@ networks:
   sbx-internal:
     internal: true
   sbx-egress: {}
+
+volumes:
+  proxy-logs: {}
